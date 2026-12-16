@@ -63,7 +63,7 @@ jobs:
         echo "Device Tree: ${{ inputs.DEVICE_TREE }}"
         echo "Device Branch: ${{ inputs.DEVICE_TREE_BRANCH }}"
         echo "Build Target: ${{ inputs.BUILD_TARGET }}image"
-
+              
     - name: Clean-up
       uses: rokibhasansagar/slimhub_actions@main
 
@@ -71,15 +71,14 @@ jobs:
       uses: pierotofy/set-swap-space@master
       with:
         swap-size-gb: 12
-
+      
     - name: Build Environment
       run: |
-        sudo apt-get update
-        sudo apt-get install -y aria2
+        sudo apt install aria2 -y
         git clone https://gitlab.com/OrangeFox/misc/scripts
         cd scripts
         sudo bash setup/android_build_env.sh
-
+      
     - name: Set-up Manifest
       run: |
         mkdir -p ${GITHUB_WORKSPACE}/OrangeFox
@@ -141,10 +140,7 @@ jobs:
     - name: Installing python2 for legacy builds
       if: env.CHECK_LEGACY_BRANCH == 'true'
       run: |
-        sudo apt-get update
-        sudo apt-get install -y python2
-        sudo ln -sf /usr/bin/python2 /usr/bin/python
-        python --version
+        sudo apt-get install python2 python-is-python2
 
     - name: Building OrangeFox
       run: |
@@ -152,19 +148,10 @@ jobs:
         set +e
         source build/envsetup.sh
         export ALLOW_MISSING_DEPENDENCIES=true
-        # Only chmod the callback script if it exists
-        CALLBACK_SCRIPT="${DEVICE_DIRECTORY}/${DEVICE_NAME}/recovery/root/my_callback.sh"
-        if [ -f "${CALLBACK_SCRIPT}" ]; then
-            chmod +x "${CALLBACK_SCRIPT}"
-        fi
+        chmod +x device/oppo/CPH1989/recovery/root/my_callback.sh
         set -e
         if [ ${{ inputs.MANIFEST_BRANCH }} == '11.0' ] || [ ${{ inputs.MANIFEST_BRANCH }} == '12.1' ]; then
-            lunch twrp_${{ env.DEVICE_NAME }}-eng && rm -rf out
-            mka adbd mkbootimg
-            git clone --depth=1 https://github.com/osm0sis/mkbootimg /tmp/mkbootimg
-            make -C /tmp/mkbootimg
-            cp -f /tmp/mkbootimg/mkbootimg out/host/linux-x86/bin/mkbootimg
-            mka ${{ inputs.BUILD_TARGET }}image
+            lunch twrp_${{ env.DEVICE_NAME }}-eng && make clean && mka adbd ${{ inputs.BUILD_TARGET }}image
         else
             lunch omni_${{ env.DEVICE_NAME }}-eng && make clean && mka ${{ inputs.BUILD_TARGET }}image
         fi
@@ -206,7 +193,7 @@ jobs:
           Commit: Most recent [commit](${{ inputs.DEVICE_TREE }}/commit/${{ env.COMMIT_ID }}) during building.
           MD5 (img): ${{ env.MD5_IMG }}
           MD5 (zip): ${{ env.MD5_ZIP }}
-
+          
     - name: Run LDCheck
       if: inputs.LDCHECK == 'true'
       run: |
