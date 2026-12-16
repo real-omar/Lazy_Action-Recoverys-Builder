@@ -144,7 +144,7 @@ jobs:
 
     - name: Apply recovery source patches
       run: |
-        cd workspace
+        cd device_tree
         PATCHER="${{ github.event.inputs.DEVICE_PATH }}/patches/apply_patches.sh"
         if [ -f "$PATCHER" ]; then
           ANDROID_BUILD_TOP="$PWD" bash "$PATCHER"
