@@ -148,7 +148,11 @@ jobs:
         set +e
         source build/envsetup.sh
         export ALLOW_MISSING_DEPENDENCIES=true
-        chmod +x device/oppo/CPH1989/recovery/root/my_callback.sh
+        # Only chmod the callback script if it exists
+        CALLBACK_SCRIPT="${DEVICE_DIRECTORY}/${DEVICE_NAME}/recovery/root/my_callback.sh"
+        if [ -f "${CALLBACK_SCRIPT}" ]; then
+            chmod +x "${CALLBACK_SCRIPT}"
+        fi
         set -e
         if [ ${{ inputs.MANIFEST_BRANCH }} == '11.0' ] || [ ${{ inputs.MANIFEST_BRANCH }} == '12.1' ]; then
             lunch twrp_${{ env.DEVICE_NAME }}-eng && make clean && mka adbd ${{ inputs.BUILD_TARGET }}image
