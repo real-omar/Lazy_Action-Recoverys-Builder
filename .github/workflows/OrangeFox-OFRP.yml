@@ -63,7 +63,7 @@ jobs:
         echo "Device Tree: ${{ inputs.DEVICE_TREE }}"
         echo "Device Branch: ${{ inputs.DEVICE_TREE_BRANCH }}"
         echo "Build Target: ${{ inputs.BUILD_TARGET }}image"
-              
+
     - name: Clean-up
       uses: rokibhasansagar/slimhub_actions@main
 
@@ -71,14 +71,14 @@ jobs:
       uses: pierotofy/set-swap-space@master
       with:
         swap-size-gb: 12
-      
+
     - name: Build Environment
       run: |
         sudo apt install aria2 -y
         git clone https://gitlab.com/OrangeFox/misc/scripts
         cd scripts
         sudo bash setup/android_build_env.sh
-      
+
     - name: Set-up Manifest
       run: |
         mkdir -p ${GITHUB_WORKSPACE}/OrangeFox
@@ -144,10 +144,10 @@ jobs:
 
     - name: Apply recovery source patches
       run: |
-        cd "${{ env.DEVICE_DIRECTORY }}/${{ env.DEVICE_NAME }}"
-        PATCHER="${{ env.DEVICE_DIRECTORY }}/${{ env.DEVICE_NAME }}/patches/apply_patches.sh"
+        cd "${GITHUB_WORKSPACE}/OrangeFox/fox_${{ inputs.MANIFEST_BRANCH }}/${{ env.DEVICE_DIRECTORY }}/${{ env.DEVICE_NAME }}"
+        PATCHER="patches/apply_patches.sh"
         if [ -f "$PATCHER" ]; then
-          ANDROID_BUILD_TOP="$PWD" bash "$PATCHER"
+          ANDROID_BUILD_TOP="${GITHUB_WORKSPACE}/OrangeFox/fox_${{ inputs.MANIFEST_BRANCH }}" bash "$PATCHER"
           echo "✅ Recovery source patches applied"
         else
           echo "⚠️ No patches/apply_patches.sh in this device tree - building without recovery source patches"
@@ -208,7 +208,7 @@ jobs:
           Commit: Most recent [commit](${{ inputs.DEVICE_TREE }}/commit/${{ env.COMMIT_ID }}) during building.
           MD5 (img): ${{ env.MD5_IMG }}
           MD5 (zip): ${{ env.MD5_ZIP }}
-          
+
     - name: Run LDCheck
       if: inputs.LDCHECK == 'true'
       run: |
