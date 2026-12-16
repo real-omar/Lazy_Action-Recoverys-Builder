@@ -142,6 +142,17 @@ jobs:
       run: |
         sudo apt-get install python2 python-is-python2
 
+    - name: Apply recovery source patches
+      run: |
+        cd workspace
+        PATCHER="${{ github.event.inputs.DEVICE_PATH }}/patches/apply_patches.sh"
+        if [ -f "$PATCHER" ]; then
+          ANDROID_BUILD_TOP="$PWD" bash "$PATCHER"
+          echo "✅ Recovery source patches applied"
+        else
+          echo "⚠️ No patches/apply_patches.sh in this device tree - building without recovery source patches"
+        fi
+
     - name: Building OrangeFox
       run: |
         cd ${GITHUB_WORKSPACE}/OrangeFox/fox_${{ inputs.MANIFEST_BRANCH }}
