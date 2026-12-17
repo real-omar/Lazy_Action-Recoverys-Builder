@@ -208,6 +208,19 @@ jobs:
         grep -n -A6 "^#if 1" "$F"
         grep -q "^#if 1" "$F" || { echo "PATCH DID NOT APPLY"; exit 1; }
 
+    - name: Patch installer update-binary
+      run: |
+        cd ${GITHUB_WORKSPACE}/OrangeFox/fox_${{ inputs.MANIFEST_BRANCH }}
+        F=vendor/recovery/installer/META-INF/com/google/android/update-binary
+        if [ ! -f "$F" ]; then
+          echo "NOT FOUND: $F"
+          find vendor/recovery -name update-binary
+          exit 1
+        fi
+        patch --dry-run "$F" < ${GITHUB_WORKSPACE}/patches/update-binary-compat.patch || { echo "PATCH DID NOT APPLY"; exit 1; }
+        patch "$F" < ${GITHUB_WORKSPACE}/patches/update-binary-compat.patch
+        head -1 "$F"
+
     - name: Building OrangeFox
       run: |
         cd ${GITHUB_WORKSPACE}/OrangeFox/fox_${{ inputs.MANIFEST_BRANCH }}
