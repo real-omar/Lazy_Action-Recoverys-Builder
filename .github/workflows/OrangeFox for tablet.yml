@@ -149,8 +149,8 @@ jobs:
     - name: Apply patches
       if: inputs.MANIFEST_BRANCH == '12.1'
       run: |
-        ROOT=${GITHUB_WORKSPACE}/OrangeFox/fox_${{ inputs.MANIFEST_BRANCH }}
-        P=${GITHUB_WORKSPACE}/patches
+        ROOT="${GITHUB_WORKSPACE}/OrangeFox/fox_${{ inputs.MANIFEST_BRANCH }}"
+        P="${ROOT}/${{ env.DEVICE_DIRECTORY }}/${{ env.DEVICE_NAME }}/patches"
         ls -l "$P"
 
         apply() {
@@ -161,7 +161,7 @@ jobs:
         apply bootable/recovery recovery-misc.patch
         apply system/core init-reboot-recovery.patch
 
-        F=$ROOT/vendor/recovery/installer/META-INF/com/google/android/update-binary
+        F="$ROOT/vendor/recovery/installer/META-INF/com/google/android/update-binary"
         [ -f "$F" ] || { echo "NOT FOUND: $F"; find "$ROOT/vendor/recovery" -name update-binary; exit 1; }
         patch --dry-run "$F" < "$P/update-binary-compat.patch"
         patch "$F" < "$P/update-binary-compat.patch"
