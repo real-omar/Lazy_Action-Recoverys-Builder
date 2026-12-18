@@ -159,6 +159,7 @@ jobs:
         }
         apply bootable/recovery recovery-colors.patch
         apply bootable/recovery recovery-misc.patch
+        apply bootable/recovery tablet-scaling.patch
         apply system/core init-reboot-recovery.patch
 
         F="$ROOT/vendor/recovery/installer/META-INF/com/google/android/update-binary"
